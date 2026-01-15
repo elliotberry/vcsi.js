@@ -4,14 +4,14 @@ import { Command } from "commander";
 import { globSync } from "glob";
 import parseDuration from "parse-duration";
 
-import { Config } from "./config.js";
-import { MediaInfo } from "./mediaInfo.js";
+import { Config } from "./src/config.js";
+import { MediaInfo } from "./src/mediaInfo.js";
 import {
   DEFAULT_CONFIG_FILE,
   DEFAULT_CONTACT_SHEET_WIDTH,
   DEFAULT_IMAGE_FORMAT,
   DEFAULT_TIMESTAMP_POSITION,
-} from "./constants.js";
+} from "./src/constants.js";
 import {
   parseCommaSeparatedStrings,
   parseGrid,
@@ -19,9 +19,9 @@ import {
   parseManualTimestamps,
   parseMetadataPosition,
   parseTimestampPosition,
-} from "./parsers.js";
-import { VcsiError, ensureDir, errorExit, fileExists, isDirectory } from "./util.js";
-import { processFileNode } from "./pipeline.js";
+} from "./src/parsers.js";
+import { VcsiError, ensureDir, errorExit, fileExists, isDirectory } from "./src/util.js";
+import { processFileNode } from "./src/pipeline.js";
 
 function listTemplateAttributes() {
   const rows = MediaInfo.listTemplateAttributes();
@@ -145,7 +145,7 @@ async function processFile(inputPath, args, cfg) {
   });
 }
 
-export async function main(argv) {
+async function main(argv) {
   // First pass to allow overriding config path (like Python pre-parser)
   let configPath = null;
   for (let i = 0; i < argv.length; i += 1) {
@@ -330,4 +330,9 @@ export async function main(argv) {
     }
   }
 }
+
+main(process.argv).catch((err) => {
+  console.error(`[FATAL] ${err.message}`);
+  process.exit(1);
+});
 
