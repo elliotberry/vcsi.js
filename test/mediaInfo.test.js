@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "node:fs/promises";
 
 import { MediaInfo } from "../src/mediaInfo.js";
 
 const FFPROBE_EXAMPLE_JSON_PATH = new URL("../tests/data/bbb_ffprobe.json", import.meta.url);
 
-test("MediaInfo parses ffprobe fixture similarly to Python version", () => {
-  const dict = JSON.parse(fs.readFileSync(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
+test("MediaInfo parses ffprobe fixture similarly to Python version", async () => {
+  const dict = JSON.parse(await fs.readFile(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
   const mi = new MediaInfo(dict);
 
   assert.equal(mi.display_width, 1920);

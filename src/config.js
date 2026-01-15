@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import {
   DEFAULT_CONFIG_FILE,
   DEFAULT_CONFIG_SECTION,
@@ -79,13 +79,18 @@ export class Config {
     };
   }
 
-  static load(filename = DEFAULT_CONFIG_FILE) {
+  static async load(filename = DEFAULT_CONFIG_FILE) {
     const defaults = Config.defaults();
-    if (!filename || !fs.existsSync(filename)) return defaults;
+    if (!filename) return defaults;
+    try {
+      await fs.access(filename);
+    } catch {
+      return defaults;
+    }
 
     let parsed = {};
     try {
-      parsed = JSON.parse(fs.readFileSync(filename, "utf8"));
+      parsed = JSON.parse(await fs.readFile(filename, "utf8"));
     } catch {
       return defaults;
     }

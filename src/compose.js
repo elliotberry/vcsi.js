@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import nunjucks from "nunjucks";
@@ -6,19 +6,19 @@ import nunjucks from "nunjucks";
 import { FALLBACK_FONTS } from "./constants.js";
 import { computeTimestampBox, formatTimestampText, gridDesiredSize } from "./core.js";
 
-function tryRegisterFont(fontPath, family) {
+async function tryRegisterFont(fontPath, family) {
   try {
-    if (fontPath && fs.existsSync(fontPath)) {
-      GlobalFonts.registerFromPath(fontPath, family);
-      return true;
-    }
+    if (!fontPath) return false;
+    await fs.access(fontPath);
+    GlobalFonts.registerFromPath(fontPath, family);
+    return true;
   } catch {
     // ignore and try fallbacks
   }
   return false;
 }
 
-export function loadFonts({ metadataFontPath, timestampFontPath, fallbackFonts = FALLBACK_FONTS }) {
+export async function loadFonts({ metadataFontPath, timestampFontPath, fallbackFonts = FALLBACK_FONTS }) {
   // Load system fonts first to increase chance of usable defaults.
   try {
     GlobalFonts.loadSystemFonts();
@@ -29,12 +29,20 @@ export function loadFonts({ metadataFontPath, timestampFontPath, fallbackFonts =
   const metadataFamily = "VCSI-Metadata";
   const timestampFamily = "VCSI-Timestamp";
 
+  const tryFallbackFonts = async (family) => {
+    for (const p of fallbackFonts) {
+      // eslint-disable-next-line no-await-in-loop
+      if (await tryRegisterFont(p, family)) return true;
+    }
+    return false;
+  };
+
   const metaOk =
-    tryRegisterFont(metadataFontPath, metadataFamily) ||
-    fallbackFonts.some((p) => tryRegisterFont(p, metadataFamily));
+    (await tryRegisterFont(metadataFontPath, metadataFamily)) ||
+    (await tryFallbackFonts(metadataFamily));
   const tsOk =
-    tryRegisterFont(timestampFontPath, timestampFamily) ||
-    fallbackFonts.some((p) => tryRegisterFont(p, timestampFamily));
+    (await tryRegisterFont(timestampFontPath, timestampFamily)) ||
+    (await tryFallbackFonts(timestampFamily));
 
   return {
     metadataFamily: metaOk ? `"${metadataFamily}"` : "sans-serif",
@@ -42,7 +50,7 @@ export function loadFonts({ metadataFontPath, timestampFontPath, fallbackFonts =
   };
 }
 
-export function prepareMetadataTextLines({
+export async function prepareMetadataTextLines({
   mediaInfo,
   width,
   headerMargin,
@@ -57,7 +65,7 @@ File size: {{size}}
 Duration: {{duration}}
 Dimensions: {{sample_width}}x{{sample_height}}`;
   } else {
-    template = fs.readFileSync(templatePath, "utf8");
+    template = await fs.readFile(templatePath, "utf8");
   }
 
   const rendered = nunjucks.renderString(template, mediaInfo.templateAttributes());
@@ -122,7 +130,7 @@ export async function composeContactSheet({
   const gridHeight =
     args.grid.y * (desiredSize.height + args.gridVerticalSpacing) - args.gridVerticalSpacing;
 
-  const { metadataFamily, timestampFamily } = loadFonts({
+  const { metadataFamily, timestampFamily } = await loadFonts({
     metadataFontPath: args.metadataFont,
     timestampFontPath: args.timestampFont,
     fallbackFonts: args.fallbackFonts,
@@ -134,7 +142,7 @@ export async function composeContactSheet({
   measureCtx.font = `${args.metadataFontSize}px ${metadataFamily}`;
   const measureText = (s) => measureCtx.measureText(String(s)).width;
 
-  const headerLines = prepareMetadataTextLines({
+  const headerLines = await prepareMetadataTextLines({
     mediaInfo,
     width: gridWidth,
     headerMargin: args.metadataHorizontalMargin,

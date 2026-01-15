@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 
 import pLimit from "p-limit";
@@ -168,7 +168,7 @@ export async function processFileNode({ inputPath, outputPath, opts }) {
     frameType: args.frameType ?? null,
   });
 
-  const tempDir = makeTempDir("vcsi-");
+  const tempDir = await makeTempDir("vcsi-");
 
   const { selectedFrames, allFrames } = await selectSharpestImages({
     mediaInfo,
@@ -189,7 +189,7 @@ export async function processFileNode({ inputPath, outputPath, opts }) {
 
   // Thumbnails copy
   if (args.thumbnailOutputPath) {
-    ensureDir(args.thumbnailOutputPath);
+    await ensureDir(args.thumbnailOutputPath);
     if (!args.quiet) console.log(`Copying thumbnails to ${args.thumbnailOutputPath} ...`);
     const sorted = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
     for (let i = 0; i < sorted.length; i += 1) {
@@ -197,22 +197,24 @@ export async function processFileNode({ inputPath, outputPath, opts }) {
       const ext = f.filename.toLowerCase().split(".").pop();
       const tn = `${path.basename(inputPath)}.${String(i).padStart(4, "0")}.${ext}`;
       const dest = path.join(args.thumbnailOutputPath, tn);
-      fs.copyFileSync(f.filename, dest);
+      // eslint-disable-next-line no-await-in-loop
+      await fs.copyFile(f.filename, dest);
     }
   }
 
-  fs.writeFileSync(outputPath, buf);
+  await fs.writeFile(outputPath, buf);
 
   if (!args.quiet) console.log("Cleaning up temporary files...");
   for (const f of allFrames) {
     try {
-      fs.unlinkSync(f.filename);
+      // eslint-disable-next-line no-await-in-loop
+      await fs.unlink(f.filename);
     } catch {
       // ignore
     }
   }
   try {
-    fs.rmdirSync(tempDir);
+    await fs.rm(tempDir, { recursive: true, force: true });
   } catch {
     // ignore
   }

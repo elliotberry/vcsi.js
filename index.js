@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
 import fg from "fast-glob";
@@ -58,9 +58,10 @@ function defaultOutputPathForInput(input, imageFormat) {
   return `${input}.${imageFormat}`;
 }
 
-function resolveOutputPath(outputArg, inputPath, imageFormat) {
+async function resolveOutputPath(outputArg, inputPath, imageFormat) {
   if (!outputArg) return defaultOutputPathForInput(inputPath, imageFormat);
-  if (isDirectory(outputArg)) return path.join(outputArg, `${path.basename(inputPath)}.${imageFormat}`);
+  if (await isDirectory(outputArg))
+    return path.join(outputArg, `${path.basename(inputPath)}.${imageFormat}`);
   return outputArg;
 }
 
@@ -155,11 +156,11 @@ async function main(argv) {
     }
   }
 
-  if (configPath && !fileExists(configPath)) {
+  if (configPath && !(await fileExists(configPath))) {
     errorExit("Could find config file");
   }
 
-  const cfg = Config.load(configPath ?? DEFAULT_CONFIG_FILE);
+  const cfg = await Config.load(configPath ?? DEFAULT_CONFIG_FILE);
 
   const program = new Command();
   program
@@ -241,17 +242,21 @@ async function main(argv) {
       continue;
     }
 
-    if (isDirectory(input)) {
-      const entries = fs.readdirSync(input);
+    if (await isDirectory(input)) {
+      const entries = await fs.readdir(input);
       for (const e of entries) {
         const abs = path.join(input, e);
-        if (!isDirectory(abs)) expanded.push(abs);
+        if (!(await isDirectory(abs))) expanded.push(abs);
       }
       continue;
     }
 
     // Glob patterns
-    const matches = fg.sync(input, { caseSensitiveMatch: false, onlyFiles: true, suppressErrors: true });
+    const matches = await fg(input, {
+      caseSensitiveMatch: false,
+      onlyFiles: true,
+      suppressErrors: true,
+    });
     if (matches.length === 0) expanded.push(input);
     else expanded.push(...matches);
   }
@@ -259,15 +264,19 @@ async function main(argv) {
   // Recursive mode: walk directories
   const toProcess = [];
   if (opts.recursive) {
-    const walk = (p) => {
-      for (const ent of fs.readdirSync(p, { withFileTypes: true })) {
+    const walk = async (p) => {
+      const entries = await fs.readdir(p, { withFileTypes: true });
+      for (const ent of entries) {
         const abs = path.join(p, ent.name);
-        if (ent.isDirectory()) walk(abs);
-        else toProcess.push(abs);
+        if (ent.isDirectory()) {
+          await walk(abs);
+        } else {
+          toProcess.push(abs);
+        }
       }
     };
     for (const p of expanded) {
-      if (isDirectory(p)) walk(p);
+      if (await isDirectory(p)) await walk(p);
       else toProcess.push(p);
     }
   } else {
@@ -276,7 +285,7 @@ async function main(argv) {
 
   for (const inputPath of toProcess) {
     const processOne = async () => {
-      if (!looksLikeUrl(inputPath) && !fileExists(inputPath)) {
+      if (!looksLikeUrl(inputPath) && !(await fileExists(inputPath))) {
         if (opts.ignoreErrors) {
           console.warn(`File does not exist, skipping: ${inputPath}`);
           return;
@@ -292,8 +301,8 @@ async function main(argv) {
         }
       }
 
-      const outputPath = resolveOutputPath(opts.output, inputPath, opts.format);
-      if (opts.noOverwrite && fileExists(outputPath)) {
+      const outputPath = await resolveOutputPath(opts.output, inputPath, opts.format);
+      if (opts.noOverwrite && (await fileExists(outputPath))) {
         console.log(`[INFO] contact-sheet already exists, skipping: ${outputPath}`);
         return;
       }
@@ -309,7 +318,7 @@ async function main(argv) {
       }
 
       // If user passed an output directory, ensure it exists.
-      if (opts.output && isDirectory(opts.output)) ensureDir(opts.output);
+      if (opts.output && (await isDirectory(opts.output))) await ensureDir(opts.output);
 
       console.log(`Processing ${inputPath}...`);
       await processFile(inputPath, { ...opts, outputPath }, cfg);

@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -170,8 +170,8 @@ export class MediaCapture {
   }
 }
 
-export function makeTempDir(prefix = "vcsi-") {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+export async function makeTempDir(prefix = "vcsi-") {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   return dir;
 }
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import fs from "node:fs/promises";
 
 import { MediaInfo } from "../src/mediaInfo.js";
 import { Grid } from "../src/parsers.js";
@@ -8,8 +8,8 @@ import { gridDesiredSize, timestampGenerator, computeTimestampBox } from "../src
 
 const FFPROBE_EXAMPLE_JSON_PATH = new URL("../tests/data/bbb_ffprobe.json", import.meta.url);
 
-test("gridDesiredSize matches Python logic", () => {
-  const dict = JSON.parse(fs.readFileSync(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
+test("gridDesiredSize matches Python logic", async () => {
+  const dict = JSON.parse(await fs.readFile(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
   const mi = new MediaInfo(dict);
 
   const grid = new Grid(2, 3);
@@ -20,8 +20,8 @@ test("gridDesiredSize matches Python logic", () => {
   assert.equal(s.width, Math.floor(expectedWidth));
 });
 
-test("timestampGenerator matches Python test's expectation", () => {
-  const dict = JSON.parse(fs.readFileSync(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
+test("timestampGenerator matches Python test's expectation", async () => {
+  const dict = JSON.parse(await fs.readFile(FFPROBE_EXAMPLE_JSON_PATH, "utf8"));
   const mi = new MediaInfo(dict);
   mi.duration_seconds = 100;
 

@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 
 export class VcsiError extends Error {
@@ -16,25 +16,26 @@ export function errorExit(message, exitCode = 1) {
   throw err;
 }
 
-export function fileExists(p) {
+export async function fileExists(p) {
   try {
-    fs.accessSync(p, fs.constants.F_OK);
+    await fs.access(p);
     return true;
   } catch {
     return false;
   }
 }
 
-export function isDirectory(p) {
+export async function isDirectory(p) {
   try {
-    return fs.statSync(p).isDirectory();
+    const stat = await fs.stat(p);
+    return stat.isDirectory();
   } catch {
     return false;
   }
 }
 
-export function ensureDir(p) {
-  fs.mkdirSync(p, { recursive: true });
+export async function ensureDir(p) {
+  await fs.mkdir(p, { recursive: true });
 }
 
 export function sanitizeHexString(hex) {
