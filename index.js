@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Command } from "commander";
-import { globSync } from "glob";
+import fg from "fast-glob";
 import parseDuration from "parse-duration";
 
 import { Config } from "./src/config.js";
@@ -251,7 +251,7 @@ async function main(argv) {
     }
 
     // Glob patterns
-    const matches = globSync(input, { nocase: true, nodir: true, strict: false });
+    const matches = fg.sync(input, { caseSensitiveMatch: false, onlyFiles: true, suppressErrors: true });
     if (matches.length === 0) expanded.push(input);
     else expanded.push(...matches);
   }
