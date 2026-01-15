@@ -14,12 +14,12 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@napi-rs/canvas": "^0.1.80",
-    "commander": "^12.1.0",
+    "@napi-rs/canvas": "^0.1.88",
+    "commander": "^14.0.2",
     "fast-glob": "^3.3.3",
-    "ini": "^4.1.1",
+    "ini": "^6.0.0",
     "nunjucks": "^3.2.4",
-    "p-limit": "^6.1.0",
-    "parse-duration": "^1.1.2"
+    "p-limit": "^7.2.0",
+    "parse-duration": "^2.1.5"
   }
 }
