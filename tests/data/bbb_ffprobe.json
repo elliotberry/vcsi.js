@@ -1,0 +1,41 @@
+{
+  "streams": [
+    {
+      "index": 0,
+      "codec_name": "h264",
+      "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "sample_aspect_ratio": "1:1",
+      "display_aspect_ratio": "16:9",
+      "avg_frame_rate": "60/1",
+      "r_frame_rate": "60/1",
+      "bit_rate": "6000000",
+      "duration": "634.533333",
+      "nb_frames": "38072",
+      "tags": {
+        "rotate": "0",
+        "DURATION": "00:10:34.533333"
+      }
+    },
+    {
+      "index": 1,
+      "codec_name": "mp3",
+      "codec_long_name": "MP3 (MPEG audio layer 3)",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "bit_rate": "192000",
+      "duration": "634.533333"
+    }
+  ],
+  "format": {
+    "filename": "/videos/bbb_sunflower_1080p_60fps_normal.mp4",
+    "duration": "634.533333",
+    "size": "355856562",
+    "bit_rate": "4484732",
+    "tags": {
+      "DURATION": "00:10:34.533333"
+    }
+  }
+}
