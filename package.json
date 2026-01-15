@@ -20,6 +20,6 @@
     "ini": "^4.1.1",
     "nunjucks": "^3.2.4",
     "p-limit": "^6.1.0",
-    "parse-duration": "^1.1.2"
+    "parse-duration": "^2.1.3"
   }
 }
