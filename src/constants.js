@@ -4,25 +4,13 @@ export const DEFAULT_CONFIG_FILE = `${process.env.HOME ?? ""}/.config/vcsi.conf`
 export const DEFAULT_METADATA_FONT_SIZE = 16;
 export const DEFAULT_TIMESTAMP_FONT_SIZE = 12;
 
-export const DEFAULT_METADATA_FONT =
-  process.platform === "win32"
-    ? "C:/Windows/Fonts/msgothic.ttc"
-    : "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf";
+const LOCAL_DEJAVU_FONT_PATH = decodeURIComponent(new URL("../DejaVuSans.ttf", import.meta.url).pathname);
 
-export const DEFAULT_TIMESTAMP_FONT =
-  process.platform === "win32"
-    ? "C:/Windows/Fonts/msgothic.ttc"
-    : "/usr/share/fonts/TTF/DejaVuSans.ttf";
+export const DEFAULT_METADATA_FONT = LOCAL_DEJAVU_FONT_PATH;
 
-export const FALLBACK_FONTS =
-  process.platform === "win32"
-    ? [
-        "C:/Windows/Fonts/simsun.ttc",
-        "C:/Windows/Fonts/Everson Mono.ttf",
-        "C:/Windows/Fonts/calibri.ttf",
-        "C:/Windows/Fonts/arial.ttf",
-      ]
-    : ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/Library/Fonts/Arial Unicode.ttf"];
+export const DEFAULT_TIMESTAMP_FONT = LOCAL_DEJAVU_FONT_PATH;
+
+export const FALLBACK_FONTS = [];
 
 export const DEFAULT_CONTACT_SHEET_WIDTH = 1500;
 export const DEFAULT_DELAY_PERCENT = null;
