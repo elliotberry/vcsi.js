@@ -1,0 +1,27 @@
+{
+  "name": "vcsi",
+  "version": "7.0.16",
+  "description": "Create video contact sheets. A video contact sheet is an image composed of video capture thumbnails arranged on a grid.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "vcsi": "bin/vcsi.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "commander": "^12.1.0",
+    "glob": "^10.4.5",
+    "ini": "^4.1.1",
+    "nunjucks": "^3.2.4",
+    "p-limit": "^6.1.0",
+    "parse-duration": "^1.1.2"
+  }
+}
+
