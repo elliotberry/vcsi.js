@@ -11,8 +11,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test",
-    "lint": "node scripts/lint.js"
+    "test": "node --test"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.80",
