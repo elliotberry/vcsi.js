@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import ini from "ini";
 import {
   DEFAULT_CONFIG_FILE,
   DEFAULT_CONFIG_SECTION,
@@ -84,8 +83,14 @@ export class Config {
     const defaults = Config.defaults();
     if (!filename || !fs.existsSync(filename)) return defaults;
 
-    const parsed = ini.parse(fs.readFileSync(filename, "utf8"));
-    const section = parsed?.[DEFAULT_CONFIG_SECTION] ?? {};
+    let parsed = {};
+    try {
+      parsed = JSON.parse(fs.readFileSync(filename, "utf8"));
+    } catch {
+      return defaults;
+    }
+
+    const section = parsed?.[DEFAULT_CONFIG_SECTION] ?? parsed ?? {};
 
     const out = { ...defaults };
     for (const [k, v] of Object.entries(section)) {
@@ -93,10 +98,13 @@ export class Config {
     }
 
     if (section.fallback_fonts != null) {
-      out.fallback_fonts = parseCommaSeparatedStrings(section.fallback_fonts);
+      if (Array.isArray(section.fallback_fonts)) {
+        out.fallback_fonts = section.fallback_fonts;
+      } else if (typeof section.fallback_fonts === "string") {
+        out.fallback_fonts = parseCommaSeparatedStrings(section.fallback_fonts);
+      }
     }
 
-    // Numbers from INI come in as strings: keep as-is; CLI parsing will coerce.
     return out;
   }
 }

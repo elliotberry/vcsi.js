@@ -1,5 +1,5 @@
 export const DEFAULT_CONFIG_SECTION = "vcsi";
-export const DEFAULT_CONFIG_FILE = `${process.env.HOME ?? ""}/.config/vcsi.conf`;
+export const DEFAULT_CONFIG_FILE = `${process.env.HOME ?? ""}/.config/vcsi.json`;
 
 export const DEFAULT_METADATA_FONT_SIZE = 16;
 export const DEFAULT_TIMESTAMP_FONT_SIZE = 12;
